@@ -1,0 +1,61 @@
+x-shard: &shard
+  build:
+    context: .
+    dockerfile: Dockerfile.shard
+  image: gosearch-shard
+  volumes:
+    - ./shards:/data
+  environment:
+    ETCD_ADDR: etcd:2379
+  depends_on: [etcd]
+  restart: on-failure
+
+services:
+  shard-0:
+    <<: *shard
+    command: ["-shard", "0", "-dir", "/data", "-port", "8080"]
+    ports: ["9000:8080"]
+  shard-1:
+    <<: *shard
+    command: ["-shard", "1", "-dir", "/data", "-port", "8080"]
+    ports: ["9001:8080"]
+  shard-2:
+    <<: *shard
+    command: ["-shard", "2", "-dir", "/data", "-port", "8080"]
+    ports: ["9002:8080"]
+  shard-3:
+    <<: *shard
+    command: ["-shard", "3", "-dir", "/data", "-port", "8080"]
+    ports: ["9003:8080"]
+  shard-4:
+    <<: *shard
+    command: ["-shard", "4", "-dir", "/data", "-port", "8080"]
+    ports: ["9004:8080"]
+  shard-5:
+    <<: *shard
+    command: ["-shard", "5", "-dir", "/data", "-port", "8080"]
+    ports: ["9005:8080"]
+  shard-6:
+    <<: *shard
+    command: ["-shard", "6", "-dir", "/data", "-port", "8080"]
+    ports: ["9006:8080"]
+  shard-7:
+    <<: *shard
+    command: ["-shard", "7", "-dir", "/data", "-port", "8080"]
+    ports: ["9007:8080"]
+  
+  etcd:
+    image: gcr.io/etcd-development/etcd:v3.7.0
+    command: 
+      - /usr/local/bin/etcd
+      - --name=s1
+      - --listen-client-urls=http://0.0.0.0:2379
+      - --advertise-client-urls=http://localhost:2379
+    ports:
+      - "2379:2379"
+
+  redis:
+    image: redis:8-alpine
+    command: ["redis-server", "--save", "--appendonly","no"]
+    ports:
+      - "6379:6379"
