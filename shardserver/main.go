@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"log"
 	"net/http"
+	"strconv"
 
 	"github.com/blevesearch/bleve/v2"
 )
@@ -31,7 +32,11 @@ func main() {
 
 	http.HandleFunc("/search", func(w http.ResponseWriter, r *http.Request) {
 		req := bleve.NewSearchRequest(bleve.NewMatchQuery(r.URL.Query().Get("q")))
-		req.Size = 10
+		size := 10
+		if s, err := strconv.Atoi(r.URL.Query().Get("size")); err == nil && s > 0 && s <= 100 {
+			size = s
+		}
+		req.Size = size
 		req.Fields = []string{"title"}
 		res, err := index.Search(req)
 		if err != nil {

@@ -10,7 +10,7 @@ import (
 func cacheKey(q string) string {
 	// "Volcano " and "volcano" must share one entry.
 	norm := strings.ToLower(strings.Join(strings.Fields(q), " "))
-	// "v1" lets us throw away all old entries if ranking changes.
-	sum := sha256.Sum256([]byte("search:v1:" + norm))
+	// "v2" lets us throw away all old entries if ranking changes.
+	sum := sha256.Sum256([]byte("search:v2:" + norm))
 	return hex.EncodeToString(sum[:])
 }
