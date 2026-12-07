@@ -13,6 +13,8 @@ flowchart LR
     K -. read .-> E
 ```
 
+![Architecture: coordinator, etcd, Redis, and shards](docs/architecture.png)
+
 ## Requirements
 
 - Go 1.27.1 (see `go.mod`).
