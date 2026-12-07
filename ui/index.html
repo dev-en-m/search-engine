@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>search</title>
+<style>
+  body { margin: 0; background: #fff; color: #222; font: 16px/1.6 Georgia, serif; }
+  main { max-width: 560px; margin: 0 auto; padding: 22vh 24px 64px; }
+  input { width: 100%; box-sizing: border-box; border: 0; border-bottom: 1px solid #ddd; outline: 0;
+    padding: 8px 0; font: inherit; font-size: 20px; background: none; }
+  input:focus { border-color: #222; }
+  #meta { margin: 12px 0 28px; color: #999; font-size: 13px; min-height: 1.6em; }
+  ul { list-style: none; margin: 0; padding: 0; }
+  li { margin: 0 0 14px; }
+  a { color: inherit; text-decoration: none; }
+  a:hover { text-decoration: underline; }
+</style>
+</head>
+<body>
+<main>
+  <input id="q" type="search" placeholder="search" autofocus autocomplete="off" aria-label="search">
+  <div id="meta" role="status"></div>
+  <ul id="hits"></ul>
+</main>
+<script>
+const q = document.getElementById("q");
+const meta = document.getElementById("meta");
+const hits = document.getElementById("hits");
+let timer, last = 0;
+
+q.addEventListener("input", () => {
+  clearTimeout(timer);
+  timer = setTimeout(search, 250);
+});
+
+async function search() {
+  const text = q.value.trim();
+  const n = ++last;
+  if (!text) { meta.textContent = ""; hits.replaceChildren(); return; }
+  try {
+    const r = await fetch("/search?q=" + encodeURIComponent(text));
+    const d = await r.json();
+    if (n !== last) return;
+    meta.textContent = d.hits.length ? d.total + " results · " + d.ranking + " · " + d.took : "nothing found";
+    hits.replaceChildren(...d.hits.map(h => {
+      const li = document.createElement("li");
+      const a = document.createElement("a");
+      a.href = "https://news.ycombinator.com/item?id=" + h.id;
+      a.textContent = h.title;
+      li.append(a);
+      return li;
+    }));
+  } catch {
+    if (n === last) { meta.textContent = "search failed"; hits.replaceChildren(); }
+  }
+}
+</script>
+</body>
+</html>

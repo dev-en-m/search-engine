@@ -1,0 +1,10 @@
+{
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "smoke": "playwright test --project=smoke"
+  },
+  "devDependencies": {
+    "@playwright/test": "^1.65.2"
+  }
+}

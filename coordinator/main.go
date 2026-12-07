@@ -20,6 +20,7 @@ func main() {
 
 	go discover("localhost:2379")
 
+	http.Handle("/", http.FileServer(http.Dir("ui")))
 	http.HandleFunc("/search", withCache(withAsked(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query().Get("q")
 		start := time.Now()
