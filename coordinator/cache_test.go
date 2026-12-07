@@ -7,6 +7,7 @@ import (
 
 func TestCacheRoundTrip(t *testing.T) {
 	ctx := context.Background()
+	needRedis(t)
 	key := cacheKey("test-roundtrip")
 	cachePut(ctx, key, []byte(`{"hello":"world"}`))
 	got, ok := cacheGet(ctx, key)
