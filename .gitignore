@@ -1,4 +1,14 @@
 articles.jsonl
 queries.txt
+queries_mix.txt
+hotmap.json
+vectors.bin
 *.bleve/
+shards/
+wiki.bleve
+demo.bleve
 .claude/
+.DS_Store
+/coordinator/coordinator
+/shardserver/shardserver
+/bin/

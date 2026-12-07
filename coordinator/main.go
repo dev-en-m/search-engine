@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"log"
 	"net/http"
+	"os"
 	"sort"
 	"time"
 )
@@ -19,7 +20,7 @@ func main() {
 
 	go discover("localhost:2379")
 
-	http.HandleFunc("/search", withCache(func(w http.ResponseWriter, r *http.Request) {
+	http.HandleFunc("/search", withCache(withAsked(func(w http.ResponseWriter, r *http.Request) {
 		q := r.URL.Query().Get("q")
 		start := time.Now()
 
@@ -27,7 +28,7 @@ func main() {
 		ctx, cancel := context.WithTimeout(r.Context(), 200*time.Millisecond)
 		defer cancel()
 
-		urls := currentShards()
+		urls := route(r.URL.Query().Get("q"), currentShards())
 
 		results := make(chan result, len(urls))
 		for _, base := range urls {
@@ -51,13 +52,19 @@ func main() {
 		}
 
 		sort.Slice(all, func(i, j int) bool { return all[i].Score > all[j].Score })
+		ranking := "keyword"
+		if os.Getenv("NOHYBRID") == "" {
+			if ranked, ok := rerank(r.Context(), q, all); ok {
+				all, ranking = ranked, "hybrid"
+			}
+		}
 		if len(all) > 10 {
 			all = all[:10]
 		}
 		json.NewEncoder(w).Encode(map[string]any{
-			"query": q, "total": total, "hits": all,
+			"query": q, "total": total, "hits": all, "ranking": ranking,
 			"shards_answered": answered, "took": time.Since(start).String(),
 		})
-	}))
+	})))
 	log.Fatal(http.ListenAndServe(":8080", nil))
 }
