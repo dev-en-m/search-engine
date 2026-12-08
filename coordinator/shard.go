@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/url"
+	"strconv"
 	"time"
 )
 
@@ -28,10 +29,13 @@ var client = &http.Client{
 	},
 }
 
+// Each shard returns this many candidates (8 shards x 25 = 200).
+const candidatesPerShard = 25
+
 func askShard(ctx context.Context, base, q string) (shardReply, error) {
 	var r shardReply
 	req, err := http.NewRequestWithContext(ctx, http.MethodGet,
-		base+"/search?q="+url.QueryEscape(q), nil)
+		base+"/search?q="+url.QueryEscape(q)+"&size="+strconv.Itoa(candidatesPerShard), nil)
 	if err != nil {
 		return r, err
 	}

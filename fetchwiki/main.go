@@ -25,6 +25,11 @@ type apiResp struct {
 }
 
 func main() {
+	contact := os.Getenv("WIKI_CONTACT")
+	if contact == "" {
+		fmt.Fprintln(os.Stderr, "Set WIKI_CONTACT to your email or a web page. Wikimedia requires contact info.")
+		os.Exit(1)
+	}
 	out, _ := os.Create("articles.jsonl")
 	defer out.Close()
 	w := bufio.NewWriter(out)
@@ -35,8 +40,7 @@ func main() {
 
 	for len(seen) < target && fails < 10 {
 		req, _ := http.NewRequest("GET", url, nil)
-		// CHANGE THIS to your own email. Wikimedia requires contact info.
-		req.Header.Set("User-Agent", "gosearch-learning/0.1 (contact: devendramulewa171@gmail.com)")
+		req.Header.Set("User-Agent", "gosearch-learning/0.1 (contact: "+contact+")")
 		resp, err := client.Do(req)
 		if err != nil || resp.StatusCode != 200 {
 			fails++

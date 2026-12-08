@@ -43,10 +43,10 @@ services:
     <<: *shard
     command: ["-shard", "7", "-dir", "/data", "-port", "8080"]
     ports: ["9007:8080"]
-  
+
   etcd:
     image: gcr.io/etcd-development/etcd:v3.7.0
-    command: 
+    command:
       - /usr/local/bin/etcd
       - --name=s1
       - --listen-client-urls=http://0.0.0.0:2379
@@ -56,6 +56,7 @@ services:
 
   redis:
     image: redis:8-alpine
-    command: ["redis-server", "--save", "--appendonly","no"]
+    command: ["redis-server", "--save", "--appendonly", "no"]
     ports:
       - "6379:6379"
+

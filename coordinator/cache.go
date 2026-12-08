@@ -36,10 +36,16 @@ func cacheGet(ctx context.Context, key string) ([]byte, bool) {
 	return data, err == nil
 }
 
+const partialTTL = 2 * time.Second
+
 func cachePut(ctx context.Context, key string, data []byte) {
+	cachePutFor(ctx, key, data, cacheTTL)
+}
+
+func cachePutFor(ctx context.Context, key string, data []byte, ttl time.Duration) {
 	var buf bytes.Buffer
 	zw := gzip.NewWriter(&buf)
 	zw.Write(data)
 	zw.Close()
-	rdb.Set(ctx, key, buf.Bytes(), cacheTTL) // with a TTL: never -1
+	rdb.Set(ctx, key, buf.Bytes(), ttl)
 }
